@@ -1,18 +1,40 @@
 {
   "id": "02",
-  "title": "Too fast",
-  "hint": "This culture needs years of your time to ripen. Go too fast and it won't be ripe when you arrive.",
-  "insight": "The best speed makes the trip last, by your clock, exactly as long as the culture needs.",
-  "star": "Epsilon Eridani",
-  "distance": 10.47,
-  "gLimit": 1,
-  "ripen": 8,
-  "leverMax": 0.99,
-  "deadline": 15.6,
-  "marks": [
-    14.6,
-    13.7
+  "title": "The long way round",
+  "hint": "The ship flies from ring to ring. Rings can't sit next to a star, so line up the flight through all three.",
+  "insight": "A longer route can still keep the cure fresh, as long as most of it is flown fast.",
+  "star": "Barnard's Star",
+  "distance": 5.96,
+  "cure": 6.8,
+  "rings": 1,
+  "earth": {
+    "x": 110,
+    "y": 700
+  },
+  "colony": {
+    "x": 890,
+    "y": 640
+  },
+  "dust": [],
+  "rocks": [],
+  "stars": [
+    {
+      "x": 215,
+      "y": 497
+    },
+    {
+      "x": 477,
+      "y": 423
+    },
+    {
+      "x": 701,
+      "y": 541
+    }
   ],
-  "messages": [],
-  "roundTrip": false
+  "solution": [
+    {
+      "x": 321,
+      "y": 374
+    }
+  ]
 }

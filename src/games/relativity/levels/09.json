@@ -1,0 +1,64 @@
+{
+  "id": "09",
+  "title": "Far star",
+  "hint": "25 light-years away, and the cure lasts 18.5 years. Even light needs 25. Everything you've learned, at once.",
+  "insight": "You didn't beat light: on Earth the trip took longer than light needs. But far less time passed on board.",
+  "star": "Vega",
+  "distance": 25,
+  "cure": 18.5,
+  "due": 43.5,
+  "rings": 3,
+  "earth": {
+    "x": 165,
+    "y": 322
+  },
+  "colony": {
+    "x": 843,
+    "y": 774
+  },
+  "dust": [
+    {
+      "x": 256,
+      "y": 603,
+      "r": 119
+    }
+  ],
+  "rocks": [
+    {
+      "x": 599,
+      "y": 386,
+      "r": 153
+    }
+  ],
+  "stars": [
+    {
+      "x": 813,
+      "y": 187,
+      "r": 74,
+      "T": 27,
+      "ph": 2.89
+    },
+    {
+      "x": 476,
+      "y": 245
+    },
+    {
+      "x": 711,
+      "y": 597
+    }
+  ],
+  "solution": [
+    {
+      "x": 716,
+      "y": 710
+    },
+    {
+      "x": 243,
+      "y": 266
+    },
+    {
+      "x": 773,
+      "y": 264
+    }
+  ]
+}

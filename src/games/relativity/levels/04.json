@@ -1,18 +1,44 @@
 {
   "id": "04",
-  "title": "Out of reach",
-  "hint": "The lever goes higher than the ship can reach: it must start braking before it gets there.",
-  "insight": "Stopping from near light speed takes a long way, so the top of the lever was never reachable.",
-  "star": "Tau Ceti",
-  "distance": 11.91,
-  "gLimit": 1,
-  "ripen": 6.5,
-  "leverMax": 0.999,
-  "deadline": 15.3,
-  "marks": [
-    14.7,
-    14.3
+  "title": "Almost light",
+  "hint": "The shortest route isn't always the freshest. Watch the ship's clock after the second ring.",
+  "insight": "The second ring added little speed, 88% to 97% of light, but time on board ran almost twice as slow. Near light speed, small gains matter a lot.",
+  "star": "Sirius",
+  "distance": 8.6,
+  "cure": 6.5,
+  "rings": 2,
+  "earth": {
+    "x": 102,
+    "y": 641
+  },
+  "colony": {
+    "x": 849,
+    "y": 547
+  },
+  "dust": [],
+  "rocks": [],
+  "stars": [
+    {
+      "x": 516,
+      "y": 321
+    },
+    {
+      "x": 246,
+      "y": 547
+    },
+    {
+      "x": 250,
+      "y": 352
+    }
   ],
-  "messages": [],
-  "roundTrip": false
+  "solution": [
+    {
+      "x": 299,
+      "y": 216
+    },
+    {
+      "x": 202,
+      "y": 649
+    }
+  ]
 }

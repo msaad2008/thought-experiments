@@ -1,128 +1,149 @@
-// Pure model for Antidote Run. Units: years and light-years, c = 1. The state variable is rapidity η
-// (v = tanh η, γ = cosh η), so every burn has a closed form and results never depend on the step size.
-
-export const G_LY = (9.80665 * 31557600) / 299792458; // 1 g in ly/yr² (≈ 1.0323)
-export const BETA_MIN = 0.1; // lever bottom
-export const LEVER_STEPS = 1000; // the range input's max
-export const TRIP_SECONDS = 35; // real seconds of a trip whose ship time equals the ripening time
-export const RETURN_SECONDS = 5; // the automatic trip home
-export const RIPEN_MAX_SECONDS = 3; // longest a ripening wait plays
-export const START_BETA = 0.5; // the lever's starting speed on every level
-
-export interface Ship { eta: number; x: number; t: number; tau: number }
-export interface Course { distance: number; accel: number }
-
-export const AT_REST: Ship = { eta: 0, x: 0, t: 0, tau: 0 };
-
-const EPS = 1e-12;
-
-/** The fastest rapidity from which the ship can still stop at the colony: arccosh(1 + a(D − x)). */
-export function etaStop(c: Course, x: number): number {
-  return x >= c.distance ? 0 : Math.acosh(1 + c.accel * (c.distance - x));
+// Flight physics for Antidote Run. Pure. c = 1; years and light-years; the map is 1000 × 1000 units.
+// Speed is kept as p = γβ, so ship time per light-year is exactly 1/p.
+export interface Point {
+  x: number;
+  y: number;
+}
+export interface Disc extends Point {
+  r: number;
+}
+/** A star to fly through. With T it moves: it circles (x, y) at radius r once every T Earth-years, from angle ph. */
+export interface Star extends Point {
+  r?: number;
+  T?: number;
+  ph?: number;
+}
+/** What a flight needs to know about a level. */
+export interface Course {
+  earth: Point;
+  colony: Point;
+  /** Earth to the colony in light-years; sets the map's scale. */
+  distance: number;
+  /** How long the cure lasts, in ship-years. */
+  cure: number;
+  /** How long the colony can wait, in Earth-years. */
+  due?: number;
+  dust: Disc[];
+  rocks: Disc[];
+  stars: Star[];
+}
+export interface Sample extends Point {
+  /** Earth's clock and the ship's clock, in years. */
+  t: number;
+  tau: number;
+  p: number;
+}
+export type Outcome = 'delivered' | 'spoiled' | 'late' | 'crashed';
+/** A flight's closest pass to a star: where the ship (sx, sy) and the star (x, y) were. */
+export interface Pass extends Point {
+  d: number;
+  sx: number;
+  sy: number;
+  t: number;
+}
+export interface Flight {
+  /** Earth, the rings in the order flown, the colony. */
+  route: Point[];
+  samples: Sample[];
+  /** Earth-year each star was caught, or null. */
+  caught: (number | null)[];
+  passes: Pass[];
+  boosts: (Point & { t: number; p: number })[];
+  outcome: Outcome;
+  /** Years on each clock at the end. */
+  t: number;
+  tau: number;
+  /** Straight-line light-years left to the colony. */
+  shortBy: number;
 }
 
-/** Where braking at full thrust must start, for the current rapidity. */
-export function brakePoint(s: Ship, c: Course): number {
-  return c.distance - (Math.cosh(s.eta) - 1) / c.accel;
+export const WORLD = 1000;
+/** Launch speed 0.6 c: p = 0.75. */
+export const P_LAUNCH = 0.75;
+/** One ring adds 0.6 c by velocity addition: rapidity ln 2. */
+export const KICK = Math.LN2;
+/** Asteroids are safe up to about 0.9 c. */
+export const P_ROCKS = 2.2;
+/** Map units of dust that cut p by a factor e. */
+export const DUST_LENGTH = 90;
+export const STAR_REACH = 36;
+const STEP = 2;
+
+export const dist = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
+export const gamma = (p: number): number => Math.hypot(1, p);
+export const beta = (p: number): number => p / gamma(p);
+export const boost = (p: number): number => Math.sinh(Math.asinh(p) + KICK);
+
+/** Where a star is in Earth-year t. */
+export function starAt(s: Star, t: number): Point {
+  if (!s.T) return { x: s.x, y: s.y };
+  const a = (s.ph ?? 0) + (2 * Math.PI * t) / s.T;
+  return { x: s.x + (s.r ?? 0) * Math.cos(a), y: s.y + (s.r ?? 0) * Math.sin(a) };
 }
 
-export function docked(s: Ship, c: Course): boolean {
-  return s.x >= c.distance - EPS && s.eta <= EPS;
+function orders<T>(a: T[]): T[][] {
+  if (a.length < 2) return [a];
+  return a.flatMap((x, i) => orders([...a.slice(0, i), ...a.slice(i + 1)]).map((rest) => [x, ...rest]));
 }
 
-/** Burn at proper acceleration alpha (signed) for ship time d. */
-function burn(s: Ship, alpha: number, d: number): Ship {
-  const eta = s.eta + alpha * d;
-  if (alpha === 0) return { eta: s.eta, x: s.x + Math.sinh(s.eta) * d, t: s.t + Math.cosh(s.eta) * d, tau: s.tau + d };
-  return {
-    eta,
-    x: s.x + (Math.cosh(eta) - Math.cosh(s.eta)) / alpha,
-    t: s.t + (Math.sinh(eta) - Math.sinh(s.eta)) / alpha,
-    tau: s.tau + d,
-  };
+/** The ship visits the rings in the order that makes the shortest route. */
+export function routeOf(c: Course, rings: Point[]): Point[] {
+  let best: Point[] = [];
+  let bestLen = Infinity;
+  for (const o of orders(rings)) {
+    const pts = [c.earth, ...o, c.colony];
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) len += dist(pts[i - 1], pts[i]);
+    if (len < bestLen - 1e-9) [bestLen, best] = [len, pts];
+  }
+  return best;
 }
 
-/**
- * Fly dTau ship-years under the rule: allowed η = min(lever, braking curve); accelerate below it,
- * decelerate above it, coast on it. Each phase is solved exactly, in order. dTau = Infinity flies to the dock.
- */
-export function advance(s: Ship, c: Course, leverEta: number, dTau: number): Ship {
-  const a = c.accel, D = c.distance, L = Math.max(leverEta, 0);
-  let cur = s, left = dTau;
-  for (let guard = 0; guard < 50 && left > 0; guard++) {
-    if (docked(cur, c)) return { eta: 0, x: D, t: cur.t, tau: cur.tau };
-    const onCurve = cur.eta >= etaStop(c, cur.x) - 1e-9;
-    let alpha: number, target: number | null, duration: number;
-    if (cur.eta > L + EPS) {
-      // above the lever (this includes braking when the lever is raised or lowered): slow down at a
-      alpha = -a; target = L; duration = (cur.eta - L) / a;
-    } else if (onCurve) {
-      alpha = -a; target = 0; duration = cur.eta / a;
-    } else if (cur.eta < L - EPS) {
-      const hit = Math.acosh((a * (D - cur.x) + Math.cosh(cur.eta) + 1) / 2);
-      target = Math.min(L, hit); alpha = a; duration = (target - cur.eta) / a;
-    } else {
-      const sh = Math.sinh(cur.eta);
-      if (sh <= 0) return cur; // coasting at rest: nothing moves
-      alpha = 0; target = null; duration = (brakePoint(cur, c) - cur.x) / sh;
+/** The same course with nothing to stop the ship: the whole route, for planning. */
+export const unlimited = (c: Course): Course => ({ ...c, cure: Infinity, due: undefined, rocks: [] });
+
+export function fly(c: Course, rings: Point[]): Flight {
+  const route = routeOf(c, rings);
+  const ly = c.distance / dist(c.earth, c.colony); // light-years per map unit
+  let p = P_LAUNCH;
+  let t = 0;
+  let tau = 0;
+  const samples: Sample[] = [{ x: c.earth.x, y: c.earth.y, t, tau, p }];
+  const caught: (number | null)[] = c.stars.map(() => null);
+  const passes: Pass[] = c.stars.map(() => ({ d: Infinity, x: 0, y: 0, sx: 0, sy: 0, t: 0 }));
+  const boosts: Flight['boosts'] = [];
+  let outcome: Outcome = 'delivered';
+  const within = (x: number, y: number) => (d: Disc) => Math.hypot(x - d.x, y - d.y) < d.r;
+  trip: for (let i = 1; i < route.length; i++) {
+    const a = route[i - 1];
+    const b = route[i];
+    const n = Math.max(1, Math.ceil(dist(a, b) / STEP));
+    const ds = dist(a, b) / n;
+    for (let k = 1; k <= n; k++) {
+      const x = a.x + ((b.x - a.x) * k) / n;
+      const y = a.y + ((b.y - a.y) * k) / n;
+      if (c.dust.some(within(x, y))) p = Math.max(P_LAUNCH, p * Math.exp(-ds / DUST_LENGTH));
+      t += (ds * ly) / beta(p);
+      tau += (ds * ly) / p;
+      samples.push({ x, y, t, tau, p });
+      c.stars.forEach((s, j) => {
+        const q = starAt(s, t);
+        const d = Math.hypot(x - q.x, y - q.y);
+        if (d < passes[j].d) passes[j] = { d, x: q.x, y: q.y, sx: x, sy: y, t };
+        if (caught[j] === null && d < STAR_REACH) caught[j] = t;
+      });
+      if (p > P_ROCKS && c.rocks.some(within(x, y))) outcome = 'crashed';
+      else if (tau > c.cure) outcome = 'spoiled';
+      else if (t > (c.due ?? Infinity)) outcome = 'late';
+      if (outcome !== 'delivered') break trip;
     }
-    duration = Math.max(duration, 0);
-    if (duration <= left) {
-      const next = burn(cur, alpha, duration);
-      if (target !== null) next.eta = target;
-      else next.x = brakePoint(cur, c);
-      if (target === 0 || next.x >= D - EPS && next.eta <= EPS) { next.eta = 0; next.x = D; }
-      next.x = Math.min(next.x, D);
-      left -= duration; cur = next;
-    } else {
-      const next = burn(cur, alpha, left);
-      next.x = Math.min(next.x, D); next.eta = Math.max(next.eta, 0);
-      return next;
+    if (i < route.length - 1) {
+      p = boost(p);
+      boosts.push({ x: b.x, y: b.y, t, p });
     }
   }
-  return cur;
+  const end = samples[samples.length - 1];
+  return { route, samples, caught, passes, boosts, outcome, t, tau, shortBy: outcome === 'delivered' ? 0 : dist(end, c.colony) * ly };
 }
 
-/** Earth year the antidote is delivered: the arrival, or the end of the ripening, whichever is later. */
-export function deliveryYear(arrive: Ship, ripen: number): number {
-  return Math.max(arrive.t, arrive.t - arrive.tau + ripen);
-}
-
-const etaMin = Math.atanh(BETA_MIN);
-/** Lever setting s in [0, 1] to rapidity: evenly spaced in η from 0.1c to the level's top speed. */
-export function leverToEta(s: number, leverMax: number): number {
-  return etaMin + s * (Math.atanh(leverMax) - etaMin);
-}
-export function etaToLever(eta: number, leverMax: number): number {
-  return (eta - etaMin) / (Math.atanh(leverMax) - etaMin);
-}
-
-/** The colony year whose light is reaching the ship now: t − (D − x). */
-export function seenColonyYear(s: Ship, distance: number): number {
-  return s.t - (distance - s.x);
-}
-
-/** Aberration: the direction a ray appears to come from, cos θ′ = (cos θ + β)/(1 + β cos θ). */
-export function aberrate(cosTheta: number, beta: number): number {
-  return (cosTheta + beta) / (1 + beta * cosTheta);
-}
-
-/** Doppler factor δ = 1/(γ(1 − β cos θ′)) for the seen direction. */
-export function doppler(cosThetaSeen: number, beta: number): number {
-  return Math.sqrt(1 - beta * beta) / (1 - beta * cosThetaSeen);
-}
-
-// Blackbody colours (Tanner Helland's fit), 1500–40000 K.
-export function starColour(kelvin: number): string {
-  const k = Math.min(40000, Math.max(1500, kelvin)) / 100;
-  const clamp = (v: number) => Math.round(Math.min(255, Math.max(0, v)));
-  const r = k <= 66 ? 255 : 329.698727446 * (k - 60) ** -0.1332047592;
-  const g = k <= 66 ? 99.4708025861 * Math.log(k) - 161.1195681661 : 288.1221695283 * (k - 60) ** -0.0755148492;
-  const b = k >= 66 ? 255 : k <= 19 ? 0 : 138.5177312231 * Math.log(k - 10) - 305.0447927307;
-  return `rgb(${clamp(r)},${clamp(g)},${clamp(b)})`;
-}
-
-/** Photon rocket: mass ratio e^(2η) one way, e^(4η) there and back (stopping at each end). */
-export function photonMassRatio(eta: number, roundTrip: boolean): number {
-  return Math.exp((roundTrip ? 4 : 2) * eta);
-}
+export const starsCaught = (f: Flight): number => f.caught.filter((t) => t !== null).length;

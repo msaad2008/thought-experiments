@@ -1,18 +1,50 @@
 {
   "id": "03",
-  "title": "Gentle engines",
-  "hint": "Your crew can't take much g-force, so speeding up and slowing down take years.",
-  "insight": "With gentle engines, much of the trip is spent speeding up and braking.",
-  "star": "Barnard's Star",
-  "distance": 5.96,
-  "gLimit": 0.5,
-  "ripen": 8,
-  "leverMax": 0.99,
-  "deadline": 11.3,
-  "marks": [
-    10.7,
-    10.4
+  "title": "Dust",
+  "hint": "Dust slows the ship back down and wastes your boost. Two rings this time.",
+  "insight": "Dust costs you twice: the ship slows down, and its clock speeds back up.",
+  "star": "Wolf 359",
+  "distance": 7.86,
+  "cure": 7,
+  "rings": 2,
+  "earth": {
+    "x": 130,
+    "y": 282
+  },
+  "colony": {
+    "x": 871,
+    "y": 262
+  },
+  "dust": [
+    {
+      "x": 483,
+      "y": 470,
+      "r": 93
+    }
   ],
-  "messages": [],
-  "roundTrip": false
+  "rocks": [],
+  "stars": [
+    {
+      "x": 559,
+      "y": 654
+    },
+    {
+      "x": 289,
+      "y": 670
+    },
+    {
+      "x": 226,
+      "y": 450
+    }
+  ],
+  "solution": [
+    {
+      "x": 209,
+      "y": 336
+    },
+    {
+      "x": 364,
+      "y": 846
+    }
+  ]
 }

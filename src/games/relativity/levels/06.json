@@ -1,18 +1,47 @@
 {
   "id": "06",
-  "title": "Tight window",
-  "hint": "A strong crew and a tight deadline. Find the best speed.",
-  "insight": "Speeding up harder leaves more of the trip for cruising, so the best speed moves.",
-  "star": "Sirius",
-  "distance": 8.6,
-  "gLimit": 2,
-  "ripen": 4.5,
-  "leverMax": 0.995,
-  "deadline": 11.4,
-  "marks": [
-    10.7,
-    10.1
+  "title": "Moving star",
+  "hint": "One star circles by Earth's clock. Be there when it is! Your boosts change when you arrive.",
+  "insight": "Everything outside the ship runs on Earth's time, so you had to aim with one clock and keep the cure fresh with the other.",
+  "star": "61 Cygni",
+  "distance": 11.4,
+  "cure": 11.5,
+  "rings": 2,
+  "earth": {
+    "x": 129,
+    "y": 709
+  },
+  "colony": {
+    "x": 833,
+    "y": 580
+  },
+  "dust": [],
+  "rocks": [],
+  "stars": [
+    {
+      "x": 400,
+      "y": 499,
+      "r": 69,
+      "T": 19,
+      "ph": 1.55
+    },
+    {
+      "x": 659,
+      "y": 205
+    },
+    {
+      "x": 841,
+      "y": 404
+    }
   ],
-  "messages": [],
-  "roundTrip": false
+  "solution": [
+    {
+      "x": 170,
+      "y": 619
+    },
+    {
+      "x": 797,
+      "y": 121
+    }
+  ]
 }
