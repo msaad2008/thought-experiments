@@ -1,18 +1,60 @@
 {
   "id": "07",
-  "title": "Twins",
-  "hint": "After the delivery the ship flies home. Who will have aged more: you, or your twin on Earth?",
-  "insight": "You and your twin started and ended in the same place, so your ages compare face to face. The traveller is younger.",
-  "star": "61 Cygni",
-  "distance": 11.4,
-  "gLimit": 1.5,
-  "ripen": 6,
-  "leverMax": 0.99,
-  "deadline": 15.0,
-  "marks": [
-    14.1,
-    13.4
+  "title": "Brakes",
+  "hint": "One star is in among the asteroids, and you need speed before you get there. What could slow you down again?",
+  "insight": "Dust costs you time, but it's also a brake: fast for the long part, slow where it's dangerous.",
+  "star": "Tau Ceti",
+  "distance": 11.91,
+  "cure": 15.5,
+  "rings": 3,
+  "earth": {
+    "x": 101,
+    "y": 429
+  },
+  "colony": {
+    "x": 834,
+    "y": 170
+  },
+  "dust": [
+    {
+      "x": 488,
+      "y": 391,
+      "r": 126
+    }
   ],
-  "messages": [],
-  "roundTrip": true
+  "rocks": [
+    {
+      "x": 591,
+      "y": 662,
+      "r": 150
+    }
+  ],
+  "stars": [
+    {
+      "x": 606,
+      "y": 572
+    },
+    {
+      "x": 333,
+      "y": 243
+    },
+    {
+      "x": 699,
+      "y": 342
+    }
+  ],
+  "solution": [
+    {
+      "x": 526,
+      "y": 658
+    },
+    {
+      "x": 263,
+      "y": 151
+    },
+    {
+      "x": 160,
+      "y": 345
+    }
+  ]
 }

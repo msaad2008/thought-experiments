@@ -1,18 +1,40 @@
 {
   "id": "01",
-  "title": "First run",
-  "hint": "The culture ripens quickly on this trip. Push the lever up and launch.",
-  "insight": "Faster got the cure there sooner by the colony's clocks, and measured by those clocks, yours ran slow the whole way.",
+  "title": "It won't last",
+  "hint": "The colony needs this cure, but it spoils after 3.5 years on board. Press Launch and see what happens.",
+  "insight": "The faster you fly, the slower time runs on board, so the cure stays fresh for longer.",
   "star": "Proxima Centauri",
   "distance": 4.24,
-  "gLimit": 1,
-  "ripen": 2,
-  "leverMax": 0.95,
-  "deadline": 7.5,
-  "marks": [
-    6.5,
-    6.0
+  "cure": 3.5,
+  "rings": 1,
+  "earth": {
+    "x": 110,
+    "y": 520
+  },
+  "colony": {
+    "x": 890,
+    "y": 520
+  },
+  "dust": [],
+  "rocks": [],
+  "stars": [
+    {
+      "x": 362,
+      "y": 520
+    },
+    {
+      "x": 560,
+      "y": 520
+    },
+    {
+      "x": 758,
+      "y": 520
+    }
   ],
-  "messages": [],
-  "roundTrip": false
+  "solution": [
+    {
+      "x": 205,
+      "y": 520
+    }
+  ]
 }

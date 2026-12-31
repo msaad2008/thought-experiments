@@ -40,7 +40,9 @@ function empty(): GameProgress {
   return { best: {}, spent: 0, upgrades: [], introSeen: false };
 }
 
-const key = (game: GameId): string => `te:${game}`;
+/** Antidote Run was rebuilt with new levels, so progress in the old ones no longer counts. */
+const VERSION: Partial<Record<GameId, string>> = { relativity: ':2' };
+const key = (game: GameId): string => `te:${game}${VERSION[game] ?? ''}`;
 
 export function loadProgress(game: GameId, store?: Storage | null): GameProgress {
   const s = resolve(store);

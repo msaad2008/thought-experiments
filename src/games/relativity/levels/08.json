@@ -1,18 +1,55 @@
 {
   "id": "08",
-  "title": "Far star",
-  "hint": "Vega is 25 light-years away. Only a speed close to light gets you there in time.",
-  "insight": "Near light speed, a trip that takes half a century on Earth can take far less of your life.",
-  "star": "Vega",
-  "distance": 25.0,
-  "gLimit": 1,
-  "ripen": 8,
-  "leverMax": 0.999,
-  "deadline": 28.7,
-  "marks": [
-    27.9,
-    27.3
+  "title": "Two clocks",
+  "hint": "Two moving stars, and the colony is running out of time too, by Earth's clock. Beat both clocks.",
+  "insight": "Near light speed a detour barely ages the cure, but on Earth every light-year of it still takes more than a year.",
+  "star": "Procyon",
+  "distance": 11.46,
+  "cure": 10,
+  "due": 27,
+  "rings": 3,
+  "earth": {
+    "x": 155,
+    "y": 194
+  },
+  "colony": {
+    "x": 831,
+    "y": 624
+  },
+  "dust": [],
+  "rocks": [],
+  "stars": [
+    {
+      "x": 592,
+      "y": 237,
+      "r": 71,
+      "T": 12,
+      "ph": 5.34
+    },
+    {
+      "x": 272,
+      "y": 499,
+      "r": 79,
+      "T": 16,
+      "ph": 0.59
+    },
+    {
+      "x": 503,
+      "y": 692
+    }
   ],
-  "messages": [],
-  "roundTrip": true
+  "solution": [
+    {
+      "x": 304,
+      "y": 172
+    },
+    {
+      "x": 275,
+      "y": 712
+    },
+    {
+      "x": 557,
+      "y": 100
+    }
+  ]
 }
